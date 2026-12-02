@@ -1105,16 +1105,31 @@ function recompute() {
   if (!r && idx >= 0 && state.visible.length) r = state.visible[Math.min(idx, state.visible.length - 1)];
   if (r) select(r); else { state.selKey = null; clearDetail(); }
 }
+// 공휴일은 정규화(YYYY-MM-DD, 중복 제거, 정렬)해서 저장한다
+function saveHolidays() {
+  const list = [...parseHolidays($('holidays').value)].sort();
+  try {
+    if (list.length) localStorage.setItem('holidays', list.join('
+'));
+    else localStorage.removeItem('holidays');
+  } catch (e) { /* 사생활 보호 모드 등 */ }
+}
+try {
+  const saved = localStorage.getItem('holidays');
+  if (saved) $('holidays').value = [...parseHolidays(saved)].sort().join('
+');
+} catch (e) { /* 읽을 수 없으면 빈 칸 */ }
 let holidayTimer = null;
 $('holidays').addEventListener('input', () => {
   clearTimeout(holidayTimer);
-  holidayTimer = setTimeout(recompute, 300);
+  holidayTimer = setTimeout(() => { saveHolidays(); recompute(); }, 300);
 });
 function addHoliday(iso) {
   const t = $('holidays');
   if (parseHolidays(t.value).has(iso)) return;
   t.value = t.value.replace(/\s*$/, '') + (t.value.trim() ? '\n' : '') + iso;
   t.closest('details').open = true;
+  saveHolidays();
   recompute();
 }
 
