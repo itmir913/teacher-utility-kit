@@ -1109,15 +1109,13 @@ function recompute() {
 function saveHolidays() {
   const list = [...parseHolidays($('holidays').value)].sort();
   try {
-    if (list.length) localStorage.setItem('holidays', list.join('
-'));
+    if (list.length) localStorage.setItem('holidays', list.join('\n'));
     else localStorage.removeItem('holidays');
   } catch (e) { /* 사생활 보호 모드 등 */ }
 }
 try {
   const saved = localStorage.getItem('holidays');
-  if (saved) $('holidays').value = [...parseHolidays(saved)].sort().join('
-');
+  if (saved) $('holidays').value = [...parseHolidays(saved)].sort().join('\n');
 } catch (e) { /* 읽을 수 없으면 빈 칸 */ }
 let holidayTimer = null;
 $('holidays').addEventListener('input', () => {
